@@ -11,7 +11,7 @@ Rust で CLI とデスクトップアプリ (Tauri) を作るためのテンプ�
 - **小さく軽い配布物:** GC を持たず、リリースビルドは LTO と strip を有効にしています (CLI は約 1.3 MB)
 - **厳しめの静的検査:** `unsafe` 禁止、clippy pedantic、本体コードでの `unwrap` / `expect` / `panic` を警告
 - **セキュリティ検査:** cargo-deny (脆弱性・取得元・ライセンス)、Trivy、Gitleaks、CodeQL、OpenSSF Scorecard
-- **CI:** Windows / macOS / Linux でテストとビルド
+- **CI:** Windows / macOS / Linux でテストとビルド（macOS は PR では動かさず、main への push・週 1 回・手動で確認）
 
 ## 構成
 
@@ -29,7 +29,7 @@ Rust で CLI とデスクトップアプリ (Tauri) を作るためのテンプ�
 │           ├── capabilities/ # ウィンドウに許可する権限
 │           └── tauri.conf.json
 ├── .github/workflows/
-│   ├── ci.yml                # fmt / clippy / test / CLI ビルド (3 OS) + ワークフロー検査
+│   ├── ci.yml                # fmt / clippy / doc (Linux) + test / CLI ビルド (3 OS) + ワークフロー検査
 │   ├── desktop.yml           # デスクトップの検査とビルド (3 OS)
 │   ├── security.yml          # → security-base (cargo-deny, Trivy, Gitleaks)。週次でも実行
 │   ├── codeql.yml            # CodeQL (Rust / TypeScript)

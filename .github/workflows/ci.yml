@@ -1,9 +1,16 @@
 name: CI
 
+# macOS は PR では動かさず、main への push・週 1 回・手動で確かめる。
+# macOS の実行環境は混雑時に割り当てられず取り消されることがあり、PR で動かすと
+# Dependabot の自動マージが止まる原因になるため。
+
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "37 21 * * 0" # 毎週月曜 06:37 JST
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,14 +22,10 @@ env:
   RUSTDOCFLAGS: -D warnings
 
 jobs:
-  # 共通ロジックと CLI。システムライブラリが要らないので 3 つの OS で検証する。
-  test:
-    name: Test (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+  # フォーマット・静的検査・ドキュメント。OS で結果が変わらないので Linux だけで行う。
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,11 +43,30 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked --all-targets
 
-      - name: Test
-        run: cargo test --locked
-
       - name: Docs
         run: cargo doc --locked --no-deps
+
+  # 共通ロジックと CLI のテストとビルド。システムライブラリが要らないので各 OS で検証する。
+  # PR では Linux と Windows、それ以外 (main への push・週 1 回・手動) では macOS も足す。
+  test:
+    name: Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-latest", "windows-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Rust
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Test
+        run: cargo test --locked
 
       - name: Build CLI (release)
         run: cargo build --locked --release -p myapp-cli
