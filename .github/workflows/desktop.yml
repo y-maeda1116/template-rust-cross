@@ -1,0 +1,90 @@
+name: Desktop
+
+# デスクトップ (Tauri) の検査とビルド。Linux では WebKitGTK などのシステム
+# ライブラリが要るため、CLI の CI (ci.yml) とは分けている。
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
+      - name: Set up Rust
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: apps/desktop
+        run: npm ci
+
+      - name: npm audit
+        working-directory: apps/desktop
+        run: npm audit --audit-level=high
+
+      - name: Type check (frontend)
+        working-directory: apps/desktop
+        run: npm run typecheck
+
+      # tauri::generate_context! が frontendDist (dist/) を読むため、先に画面をビルドする
+      - name: Build frontend
+        working-directory: apps/desktop
+        run: npm run build
+
+      - name: Clippy (desktop)
+        env:
+          RUSTFLAGS: -D warnings
+        run: cargo clippy --locked -p myapp-desktop --all-targets
+
+      - name: Test (desktop)
+        run: cargo test --locked -p myapp-desktop
+
+      # 署名なしでビルドする。配布するときの署名・公証は README を参照。
+      - name: Build desktop app
+        working-directory: apps/desktop
+        run: npm run tauri build
+
+      - name: Upload bundles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: myapp-desktop-${{ matrix.os }}
+          path: |
+            target/release/bundle/**/*.deb
+            target/release/bundle/**/*.rpm
+            target/release/bundle/**/*.AppImage
+            target/release/bundle/**/*.dmg
+            target/release/bundle/**/*.msi
+            target/release/bundle/**/*-setup.exe
+          if-no-files-found: error
+          retention-days: 7
