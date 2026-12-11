@@ -1,0 +1,23 @@
+# Rust
+target/
+
+# Frontend
+node_modules/
+apps/desktop/dist/
+# Tauri が生成するスキーマ
+apps/desktop/src-tauri/gen/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.log
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
