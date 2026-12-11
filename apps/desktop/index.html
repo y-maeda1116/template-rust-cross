@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyApp</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>MyApp</h1>
+      <form id="greet-form">
+        <label for="name">名前</label>
+        <input id="name" name="name" autocomplete="off" maxlength="64" />
+        <button type="submit">あいさつ</button>
+      </form>
+      <p id="result" role="status" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

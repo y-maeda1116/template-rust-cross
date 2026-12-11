@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli", "apps/desktop/src-tauri"]
+# 既定では共通ロジックと CLI だけを対象にする。デスクトップ (Tauri) は Linux で
+# WebKitGTK などのシステムライブラリが要るため、`-p myapp-desktop` で明示して扱う。
+default-members = ["crates/core", "crates/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+myapp-core = { path = "crates/core" }
+anyhow = "1.0.105"
+clap = { version = "4.6.10", features = ["derive"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+thiserror = "2.0.21"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+# 失敗しうる処理は Result で返す。unwrap / expect / panic は本体コードで使わない
+# (テストでは clippy.toml で許可)。
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+dbg_macro = "warn"
+todo = "warn"
+
+# 配布物を小さくし、常駐時のメモリも抑える設定
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

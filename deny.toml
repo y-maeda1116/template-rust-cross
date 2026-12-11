@@ -1,0 +1,41 @@
+# cargo-deny の設定。CI (Security ワークフロー) と `cargo deny check` で使う。
+
+[graph]
+# デスクトップ (Tauri) は OS ごとに依存が変わるため、配布対象の 3 つを検査する
+targets = [
+    "x86_64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "aarch64-apple-darwin",
+    "x86_64-apple-darwin",
+]
+all-features = true
+
+[advisories]
+# 脆弱性・メンテナンス終了の例外はここに理由付きで書く
+ignore = []
+
+[licenses]
+# 依存クレートに許可するライセンス。新しい依存で失敗したら、内容を確かめてから足す
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-3-Clause",
+    "ISC",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.8
+
+[bans]
+# Tauri の依存には同じクレートの複数バージョンが含まれるため警告にとどめる
+multiple-versions = "warn"
+# バージョン指定なし ("*") を禁止する。ワークスペース内の path 依存は対象外
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+# crates.io 以外からの取得を禁止する
+unknown-registry = "deny"
+unknown-git = "deny"
