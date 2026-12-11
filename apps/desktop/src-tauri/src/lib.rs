@@ -1,6 +1,6 @@
 //! デスクトップ (Tauri) のエントリポイント。
 //!
-//! 画面 (WebView) から呼ぶコマンドをここに定義する。処理の中身は `myapp-core` に置き、
+//! 画面 (`WebView`) から呼ぶコマンドをここに定義する。処理の中身は `myapp-core` に置き、
 //! ここでは入力の受け渡しとエラーの変換だけを行う。
 
 use myapp_core::Greeting;
@@ -17,7 +17,7 @@ fn greet(name: &str) -> Result<Greeting, String> {
 ///
 /// # Errors
 ///
-/// ウィンドウの生成や WebView の初期化に失敗したときにエラーを返す。
+/// ウィンドウの生成や `WebView` の初期化に失敗したときにエラーを返す。
 pub fn run() -> tauri::Result<()> {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![greet])
