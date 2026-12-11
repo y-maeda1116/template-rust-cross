@@ -2,11 +2,18 @@ name: Desktop
 
 # デスクトップ (Tauri) の検査とビルド。Linux では WebKitGTK などのシステム
 # ライブラリが要るため、CLI の CI (ci.yml) とは分けている。
+#
+# macOS は PR では動かさず、main への push・週 1 回・手動で確かめる。
+# macOS の実行環境は混雑時に割り当てられず取り消されることがあり、PR で動かすと
+# Dependabot の自動マージが止まる原因になるため。
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "37 21 * * 0" # 毎週月曜 06:37 JST
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,7 +28,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-22.04", "windows-latest"]') || fromJSON('["ubuntu-22.04", "windows-latest", "macos-latest"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
