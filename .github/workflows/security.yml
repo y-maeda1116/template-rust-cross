@@ -15,13 +15,13 @@ permissions:
 jobs:
   rust-security:
     name: Rust Security
-    uses: y-maeda1116/security-base/.github/workflows/reusable-rust-security.yml@c5aee33b3fc46996ea6fe08c2d3e488c9c64b089 # v1.1.0
+    uses: y-maeda1116/security-base/.github/workflows/reusable-rust-security.yml@da113125ba5245b5a18bf5d0d130beec6ab43749 # v1.2.0
     with:
       # 許可リストは deny.toml
       checks: "advisories sources licenses bans"
 
   secret-scan:
     name: Secret Scan
-    uses: y-maeda1116/security-base/.github/workflows/reusable-secret-scan.yml@c5aee33b3fc46996ea6fe08c2d3e488c9c64b089 # v1.1.0
+    uses: y-maeda1116/security-base/.github/workflows/reusable-secret-scan.yml@da113125ba5245b5a18bf5d0d130beec6ab43749 # v1.2.0
     with:
       scan-tool: "both"
